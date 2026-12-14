@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="StorageCleaner.App.Views.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:StorageCleaner.App.ViewModels"
+    xmlns:controls="using:StorageCleaner.App.Controls"
+    NavigationCacheMode="Required">
+
+    <Page.Resources>
+        <!-- One row in the "largest files / folders" lists -->
+        <DataTemplate x:Key="ItemRowTemplate" x:DataType="vm:ItemRowViewModel">
+            <Grid Padding="12,8" ColumnSpacing="12" CornerRadius="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="110" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="{x:Bind Glyph}" FontSize="18" VerticalAlignment="Center"
+                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Style="{StaticResource BodyStrongTextBlockStyle}"
+                               ToolTipService.ToolTip="{x:Bind Path}" />
+                    <TextBlock Text="{x:Bind Detail}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Style="{StaticResource SecondaryTextStyle}"
+                               ToolTipService.ToolTip="{x:Bind Location}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="4">
+                    <TextBlock Text="{x:Bind SizeText}" HorizontalAlignment="Right" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <controls:UsageBar Value="{x:Bind Share}" Height="4" ToolTipService.ToolTip="{x:Bind ShareText}" />
+                </StackPanel>
+                <Button Grid.Column="3" Command="{x:Bind ExploreCommand}" Style="{StaticResource SubtleButtonStyle}"
+                        VerticalAlignment="Center" ToolTipService.ToolTip="Open in the Explorer page"
+                        AutomationProperties.Name="Open in Explorer page">
+                    <FontIcon Glyph="&#xE76C;" FontSize="14" />
+                </Button>
+                <Button Grid.Column="4" Command="{x:Bind RevealCommand}" Style="{StaticResource SubtleButtonStyle}"
+                        VerticalAlignment="Center" ToolTipService.ToolTip="Show in File Explorer"
+                        AutomationProperties.Name="Show in File Explorer">
+                    <FontIcon Glyph="&#xED25;" FontSize="14" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <ScrollViewer>
+        <StackPanel Padding="36,20,36,36" Spacing="16" MaxWidth="1600">
+
+            <!-- Header -->
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Storage overview" Style="{StaticResource TitleTextBlockStyle}" />
+                    <TextBlock Text="Pick a drive or folder to scan. Scanning only reads; nothing is changed."
+                               Style="{StaticResource SecondaryTextStyle}" />
+                </StackPanel>
+                <Button Grid.Column="1" Command="{x:Bind ViewModel.RefreshDrivesCommand}" VerticalAlignment="Center"
+                        ToolTipService.ToolTip="Refresh drive list" AutomationProperties.Name="Refresh drive list">
+                    <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                </Button>
+                <Button Grid.Column="2" Command="{x:Bind ViewModel.ScanFolderCommand}" VerticalAlignment="Center"
+                        Style="{StaticResource AccentButtonStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE8DA;" FontSize="14" />
+                        <TextBlock Text="Scan a folder…" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <InfoBar IsOpen="{x:Bind ViewModel.IsNotElevated}" IsClosable="True" Severity="Informational"
+                     Title="Running as a standard user"
+                     Message="Some system and other-user folders can't be read without administrator rights, so whole-drive totals will be lower than the real usage.">
+                <InfoBar.ActionButton>
+                    <Button Content="Restart as administrator" Command="{x:Bind ViewModel.RestartElevatedCommand}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <!-- Drives -->
+            <TextBlock Text="Drives" Style="{StaticResource SectionHeaderStyle}" />
+            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Drives}">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout MinItemWidth="360" MinColumnSpacing="16" MinRowSpacing="16" ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DriveCardViewModel">
+                        <Border Style="{StaticResource CardBorderStyle}" ToolTipService.ToolTip="{x:Bind CloudNote}">
+                            <Grid RowSpacing="12">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="28" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind Title}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{x:Bind Details}" Style="{StaticResource SecondaryTextStyle}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{x:Bind PercentText}" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+                                </Grid>
+                                <controls:UsageBar Grid.Row="1" Value="{x:Bind UsedFraction}" IsWarning="{x:Bind IsLowOnSpace}" Height="10" />
+
+                                <Grid Grid.Row="2">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind UsedText}" Style="{StaticResource BodyTextBlockStyle}" />
+                                        <TextBlock Text="{x:Bind FreeText}" Style="{StaticResource SecondaryTextStyle}" />
+                                    </StackPanel>
+                                    <Button HorizontalAlignment="Right" Command="{x:Bind ScanCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="&#xE721;" FontSize="14" />
+                                            <TextBlock Text="Scan drive" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+
+            <!-- Potentially recoverable: itemised sources, each with the action that frees it -->
+            <TextBlock Text="Potentially recoverable" Style="{StaticResource SectionHeaderStyle}" />
+            <TextBlock Text="{x:Bind Recoverable.TotalText, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" Margin="0,-8,0,0" />
+            <Border Style="{StaticResource CardBorderStyle}" Padding="16,6">
+                <StackPanel>
+                    <Grid ColumnSpacing="16" Padding="0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE74D;" FontSize="22" VerticalAlignment="Center" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Recycle Bin" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="{x:Bind RecycleBin.Summary, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Content="Empty Recycle Bin…" Command="{x:Bind RecycleBin.EmptyCommand}" />
+                        </StackPanel>
+                    </Grid>
+                    <MenuFlyoutSeparator />
+                    <Grid ColumnSpacing="16" Padding="0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE7B8;" FontSize="22" VerticalAlignment="Center" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Temporary files" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="{x:Bind Recoverable.TempText, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Command="{x:Bind Recoverable.ShowTempCommand}" Style="{StaticResource SubtleButtonStyle}"
+                                    ToolTipService.ToolTip="Show the temp folder in File Explorer" AutomationProperties.Name="Show temp folder">
+                                <FontIcon Glyph="&#xED25;" FontSize="14" />
+                            </Button>
+                            <Button Content="Clean up…" Command="{x:Bind Recoverable.CleanTempCommand}" AutomationProperties.Name="Clean up temporary files"
+                                    ToolTipService.ToolTip="Review the old temporary items and choose how to delete them" />
+                        </StackPanel>
+                    </Grid>
+                    <MenuFlyoutSeparator />
+                    <Grid ColumnSpacing="16" Padding="0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE8C8;" FontSize="22" VerticalAlignment="Center" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Duplicate files" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="{x:Bind Recoverable.DuplicatesText, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Content="{x:Bind Recoverable.DuplicatesButtonText, Mode=OneWay}" Command="{x:Bind Recoverable.OpenDuplicatesCommand}" />
+                        </StackPanel>
+                    </Grid>
+                    <MenuFlyoutSeparator />
+                    <Grid ColumnSpacing="16" Padding="0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE71D;" FontSize="22" VerticalAlignment="Center" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Installed apps" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="{x:Bind Recoverable.AppsText, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Content="Open Apps" Command="{x:Bind Recoverable.OpenAppsCommand}" />
+                        </StackPanel>
+                    </Grid>
+                    <ItemsRepeater ItemsSource="{x:Bind Recoverable.TopApps, Mode=OneWay}" Margin="38,0,0,8">
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AppRowViewModel">
+                                <Grid ColumnSpacing="12" Padding="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center">
+                                        <Run Text="{x:Bind SizeText, Mode=OneWay}" /> <Run Text="{x:Bind SizeSourceText, Mode=OneWay}" />
+                                    </TextBlock>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                    <MenuFlyoutSeparator />
+                    <Grid ColumnSpacing="16" Padding="0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE770;" FontSize="22" VerticalAlignment="Center" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Windows system files" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="Windows Update leftovers, previous Windows installations and delivery-optimisation files are cleaned by Windows itself (Storage Sense / Cleanup recommendations)." Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Content="Open Storage settings" Command="{x:Bind Recoverable.OpenStorageSettingsCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Last scan -->
+            <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.HasResult, Mode=OneWay}">
+                <Grid>
+                    <TextBlock Text="Last scan" Style="{StaticResource SectionHeaderStyle}" VerticalAlignment="Center" />
+                    <Button HorizontalAlignment="Right" Click="ViewTreemap_Click" ToolTipService.ToolTip="See the whole scan drawn to scale">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xF0E2;" FontSize="14" />
+                            <TextBlock Text="View as treemap" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <Grid RowSpacing="14">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{x:Bind ViewModel.ResultPath, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.ResultState, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" />
+                        </StackPanel>
+                        <Grid Grid.Row="1" ColumnSpacing="24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Size on disk" Style="{StaticResource SecondaryTextStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.ResultOnDisk, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Files" Style="{StaticResource SecondaryTextStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.ResultFiles, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Folders" Style="{StaticResource SecondaryTextStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.ResultFolders, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="3">
+                                <TextBlock Text="Scan time" Style="{StaticResource SecondaryTextStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.ResultDuration, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Grid.Row="2" Text="{x:Bind ViewModel.CoverageText, Mode=OneWay}" TextWrapping="Wrap"
+                                   Style="{StaticResource SecondaryTextStyle}" />
+                    </Grid>
+                </Border>
+
+                <InfoBar IsOpen="{x:Bind ViewModel.ResultIncomplete, Mode=OneWay}" IsClosable="False" Severity="Warning"
+                         Title="Partial results" Message="The scan was cancelled. Folders that were not reached are missing from these totals." />
+
+                <InfoBar IsOpen="{x:Bind ViewModel.HasInaccessible, Mode=OneWay}" IsClosable="False" Severity="Warning"
+                         Title="Some folders could not be read" Message="{x:Bind ViewModel.InaccessibleSummary, Mode=OneWay}">
+                    <InfoBar.Content>
+                        <Expander Header="Show unreadable folders" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,12">
+                            <ListView ItemsSource="{x:Bind ViewModel.InaccessiblePaths}" MaxHeight="240" SelectionMode="None">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <TextBlock Text="{x:Bind}" Style="{StaticResource CaptionTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </Expander>
+                    </InfoBar.Content>
+                </InfoBar>
+
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="8,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Largest files" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="12,0" />
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.LargestFiles}" ItemTemplate="{StaticResource ItemRowTemplate}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Padding="8,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Largest top-level folders" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="12,0" />
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.LargestFolders}" ItemTemplate="{StaticResource ItemRowTemplate}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

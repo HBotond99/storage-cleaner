@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="StorageCleaner.App.Views.TreemapPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:StorageCleaner.App.ViewModels"
+    xmlns:controls="using:StorageCleaner.App.Controls"
+    xmlns:primitives="using:Microsoft.UI.Xaml.Controls.Primitives"
+    NavigationCacheMode="Required">
+
+    <Grid Padding="24,16,24,12" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Navigation -->
+        <Grid ColumnSpacing="4" Visibility="{x:Bind ViewModel.HasScan, Mode=OneWay}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button Command="{x:Bind ViewModel.GoBackCommand}" Style="{StaticResource SubtleButtonStyle}"
+                    ToolTipService.ToolTip="Back" AutomationProperties.Name="Back">
+                <FontIcon Glyph="&#xE72B;" FontSize="14" />
+            </Button>
+            <Button Grid.Column="1" Command="{x:Bind ViewModel.GoUpCommand}" Style="{StaticResource SubtleButtonStyle}"
+                    ToolTipService.ToolTip="Zoom out one level (Backspace)" AutomationProperties.Name="Up one level">
+                <FontIcon Glyph="&#xE74A;" FontSize="14" />
+            </Button>
+            <BreadcrumbBar Grid.Column="2" ItemsSource="{x:Bind ViewModel.Crumbs}" VerticalAlignment="Center" Margin="8,0"
+                           ItemClicked="Breadcrumb_ItemClicked" />
+            <Button Grid.Column="3" Command="{x:Bind ViewModel.ShowRootInExplorerCommand}"
+                    ToolTipService.ToolTip="Show this folder as a list in the Explorer page">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE8FD;" FontSize="14" />
+                    <TextBlock Text="Show as list" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Hover / view info -->
+        <StackPanel Grid.Row="1" Visibility="{x:Bind ViewModel.HasScan, Mode=OneWay}" MinHeight="40">
+            <TextBlock Text="{x:Bind ViewModel.HoverTitle, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{x:Bind ViewModel.HoverDetail, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}"
+                       TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+
+        <!-- The map -->
+        <Border Grid.Row="2" x:Name="MapHost" CornerRadius="8" BorderThickness="1"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Visibility="{x:Bind ViewModel.HasScan, Mode=OneWay}"
+                SizeChanged="MapHost_SizeChanged">
+            <controls:TreemapCanvas x:Name="Map" AutomationProperties.Name="Treemap"
+                                    HoverChanged="Map_HoverChanged" TileClicked="Map_TileClicked"
+                                    TileDoubleClicked="Map_TileDoubleClicked" TileRightClicked="Map_TileRightClicked"
+                                    KeyDown="Map_KeyDown">
+                <primitives:FlyoutBase.AttachedFlyout>
+                    <MenuFlyout x:Name="TileMenu">
+                        <MenuFlyoutItem Text="Zoom in" Command="{x:Bind ViewModel.ZoomIntoSelectedCommand}"
+                                        Visibility="{x:Bind ViewModel.HasSingleFolderSelection, Mode=OneWay}">
+                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A3;" /></MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Show in Explorer page" Command="{x:Bind ViewModel.ShowSelectedInExplorerCommand}">
+                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8FD;" /></MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Show in File Explorer" Command="{x:Bind ViewModel.RevealSelectedCommand}"
+                                        Visibility="{x:Bind ViewModel.HasSingleSelection, Mode=OneWay}">
+                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xED25;" /></MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Copy path" Command="{x:Bind ViewModel.CopySelectedPathsCommand}">
+                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C8;" /></MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem Text="Delete…" Command="{x:Bind ViewModel.DeleteSelectedCommand}">
+                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                    </MenuFlyout>
+                </primitives:FlyoutBase.AttachedFlyout>
+            </controls:TreemapCanvas>
+        </Border>
+
+        <!-- Legend + notice -->
+        <StackPanel Grid.Row="3" Spacing="6" Visibility="{x:Bind ViewModel.HasScan, Mode=OneWay}">
+            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Legend}">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout MinItemWidth="150" MinColumnSpacing="12" MinRowSpacing="4" ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LegendItem">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Border Width="12" Height="12" CornerRadius="2" Background="{x:Bind Brush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Bind Label}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+            <TextBlock Text="{x:Bind ViewModel.Notice, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasNotice, Mode=OneWay}"
+                       FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+        </StackPanel>
+
+        <!-- Selection bar -->
+        <Grid Grid.Row="4" ColumnSpacing="8" Visibility="{x:Bind ViewModel.HasSelection, Mode=OneWay}" Padding="4,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{x:Bind ViewModel.SelectionText, Mode=OneWay}" VerticalAlignment="Center"
+                       Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+            <Button Grid.Column="1" Command="{x:Bind ViewModel.ZoomIntoSelectedCommand}" Visibility="{x:Bind ViewModel.HasSingleFolderSelection, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE8A3;" FontSize="14" />
+                    <TextBlock Text="Zoom in" />
+                </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Command="{x:Bind ViewModel.ShowSelectedInExplorerCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE8FD;" FontSize="14" />
+                    <TextBlock Text="Show in Explorer page" />
+                </StackPanel>
+            </Button>
+            <Button Grid.Column="3" Command="{x:Bind ViewModel.RevealSelectedCommand}" Visibility="{x:Bind ViewModel.HasSingleSelection, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xED25;" FontSize="14" />
+                    <TextBlock Text="Show in File Explorer" />
+                </StackPanel>
+            </Button>
+            <Button Grid.Column="4" Content="Clear" Command="{x:Bind ViewModel.ClearSelectionCommand}" ToolTipService.ToolTip="Clear the selection (Esc)" />
+            <Button Grid.Column="5" Command="{x:Bind ViewModel.DeleteSelectedCommand}" Style="{StaticResource AccentButtonStyle}"
+                    ToolTipService.ToolTip="Delete the selected items (Del). You will see what will be deleted and confirm first."
+                    AutomationProperties.Name="Delete selected">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                    <TextBlock Text="Delete…" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- No scan yet -->
+        <StackPanel Grid.RowSpan="5" Visibility="{x:Bind ViewModel.NoScan, Mode=OneWay}" HorizontalAlignment="Center"
+                    VerticalAlignment="Center" Spacing="12" MaxWidth="460">
+            <FontIcon Glyph="&#xF0E2;" FontSize="48" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            <TextBlock Text="No scan yet" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
+            <TextBlock Text="Scan a drive or folder to see where the space goes, drawn to scale."
+                       TextWrapping="Wrap" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
+            <Button Content="Go to the Dashboard" HorizontalAlignment="Center" Click="GoToDashboard_Click" />
+        </StackPanel>
+    </Grid>
+</Page>

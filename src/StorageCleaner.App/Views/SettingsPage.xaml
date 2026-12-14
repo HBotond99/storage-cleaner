@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="StorageCleaner.App.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel Padding="36,20,36,36" Spacing="12" MaxWidth="1000" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock Text="Changes are saved immediately." Style="{StaticResource SecondaryTextStyle}" />
+            <InfoBar IsOpen="{x:Bind ViewModel.HasStatus, Mode=OneWay}" IsClosable="True" Severity="Informational"
+                     Message="{x:Bind ViewModel.Status, Mode=OneWay}" />
+
+            <!-- Deleting -->
+            <TextBlock Text="Deleting" Style="{StaticResource SectionHeaderStyle}" />
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Option selected when the delete dialog opens" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <RadioButtons x:Name="ModeChoice" SelectionChanged="ModeChoice_SelectionChanged" AutomationProperties.Name="Default deletion mode">
+                        <x:String>Move to the Recycle Bin (can be restored)</x:String>
+                        <x:String>Delete permanently (frees space at once, cannot be undone)</x:String>
+                    </RadioButtons>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap"
+                               Text="This only preselects the option. Every deletion still shows what will be deleted and needs your confirmation." />
+                </StackPanel>
+            </Border>
+
+            <!-- Protected folders -->
+            <TextBlock Text="Protected folders" Style="{StaticResource SectionHeaderStyle}" />
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap"
+                               Text="Storage Cleaner never deletes these folders, anything inside them, or any folder that contains them. In duplicate groups, copies in them are always kept." />
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.ProtectedFolders}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Grid ColumnSpacing="8" Padding="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE72E;" FontSize="14" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Column="2" Content="Remove" Click="RemoveProtected_Click" Tag="{x:Bind}"
+                                            AutomationProperties.Name="Remove protected folder" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Command="{x:Bind ViewModel.AddProtectedFolderCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE710;" FontSize="14" />
+                            <TextBlock Text="Add folder…" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Highlighting and cleanup -->
+            <TextBlock Text="Highlighting and cleanup" Style="{StaticResource SectionHeaderStyle}" />
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Spacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <NumberBox Header="Highlight items larger than (GB)" Value="{x:Bind ViewModel.LargeItemGb, Mode=TwoWay}" Minimum="0.01" Maximum="1024"
+                                   SmallChange="0.5" LargeChange="5" SpinButtonPlacementMode="Inline" Width="260" AutomationProperties.Name="Large item size in GB" />
+                        <NumberBox Header="…or taking at least this % of their folder" Value="{x:Bind ViewModel.LargeItemPercent, Mode=TwoWay}" Minimum="1" Maximum="100"
+                                   SmallChange="5" SpinButtonPlacementMode="Inline" Width="300" AutomationProperties.Name="Large item share in percent" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap"
+                               Text="The share rule applies to items of at least 100 MB (or the size above, if smaller). Lists opened after a change use the new values." />
+                    <NumberBox Header="Offer temporary files for cleanup only if unchanged for (days)" Value="{x:Bind ViewModel.TempMinAgeDays, Mode=TwoWay}"
+                               Minimum="0" Maximum="365" SpinButtonPlacementMode="Inline" Width="420" HorizontalAlignment="Left"
+                               AutomationProperties.Name="Temporary file minimum age in days" />
+                </StackPanel>
+            </Border>
+
+            <!-- Cache -->
+            <TextBlock Text="Storage Cleaner's own data" Style="{StaticResource SectionHeaderStyle}" />
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Spacing="14">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Saved scans" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.SavedScansText, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Delete other saved scans…" Command="{x:Bind ViewModel.ClearSavedScansCommand}" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Remembered file hashes" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.HashCacheText, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Forget hashes…" Command="{x:Bind ViewModel.ClearHashCacheCommand}" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Data folder" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.DataFolder}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                            <TextBlock Text="Settings, saved scans, remembered hashes and the Activity log." Style="{StaticResource SecondaryTextStyle}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Open folder" Command="{x:Bind ViewModel.OpenDataFolderCommand}" VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Administrator -->
+            <TextBlock Text="Administrator rights" Style="{StaticResource SectionHeaderStyle}" />
+            <Border Style="{StaticResource CardBorderStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{x:Bind ViewModel.ElevationText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="Restart as administrator" Command="{x:Bind ViewModel.RestartElevatedCommand}"
+                            Visibility="{x:Bind ViewModel.IsNotElevated}" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

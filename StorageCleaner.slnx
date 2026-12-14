@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StorageCleaner.App/StorageCleaner.App.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/StorageCleaner.Core/StorageCleaner.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StorageCleaner.Tests/StorageCleaner.Tests.csproj" />
+  </Folder>
+</Solution>
