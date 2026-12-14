@@ -23,6 +23,10 @@
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-green">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/treemap.png" width="900" alt="Storage Cleaner's treemap: every file drawn to scale, coloured by type">
+</p>
+
 ---
 
 Your drive says 92 % full. Where did it all go? **Storage Cleaner** scans a whole drive in
@@ -46,6 +50,15 @@ anything you didn't confirm, and never tells you it freed space it didn't.
 - 🌙 **Native Windows 11 look.** WinUI 3, dark theme, Fluent design, keyboard and
   screen-reader friendly.
 - 🔓 **Free and open source** (MIT). No ads, no telemetry, no account, no "upgrade to Pro".
+
+## Screenshots
+
+| | |
+|---|---|
+| **Dashboard**: your drives, and what you can reclaim right now | **Explorer**: largest-first browsing, search and multi-select |
+| <img src="docs/screenshots/dashboard.png" alt="Dashboard with drives and potentially recoverable space"> | <img src="docs/screenshots/explorer.png" alt="Explorer listing a folder largest-first with four items selected"> |
+| **Duplicates**: identical files grouped, with a suggested copy to keep | **Treemap**: the whole folder at a glance |
+| <img src="docs/screenshots/duplicates.png" alt="Duplicate groups with Keep and Delete switches"> | <img src="docs/screenshots/treemap.png" alt="Treemap of a folder"> |
 
 ## Get it
 
